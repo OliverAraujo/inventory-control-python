@@ -4,3 +4,23 @@ __pycache__/
 *.pyc
 .env
 data/
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+venv/
+
+# SQLite database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local data
+data/inventory.json
+
+# Environment variables
+.env

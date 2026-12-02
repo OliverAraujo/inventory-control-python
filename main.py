@@ -1,7 +1,17 @@
 """Terminal interface. Run with python main.py."""
-from inventory import register_product, record_entry, record_issue
-from storage import DEFAULT_PATH, load_inventory, save_inventory
+from os import path
+import sqlite3
 
+from database import criar_banco
+
+from inventory import register_product, record_entry, record_issue
+
+from storage import (
+    load_inventory,
+    save_inventory,
+    load_inventory_sql,
+    save_inventory_sql
+)
 MENU = """
 --- INVENTORY CONTROL ---
 1 - Register a product
@@ -20,11 +30,15 @@ def show_inventory(products):
         print(f"- {name}: {quantity} unit(s)")
 
 
-def main(path=DEFAULT_PATH):
+def main(path=None):
     print("Welcome to the inventory control system!")
     try:
-        products = load_inventory(path)
-    except (OSError, ValueError) as error:
+        if path is None:
+            criar_banco()
+            products = load_inventory_sql()
+        else:
+            products = load_inventory(path)
+    except (OSError, ValueError, sqlite3.Error) as error:
         print(f"Cannot load inventory: {error}")
         print("Your existing file has not been changed. Check it before restarting.")
         return 1
@@ -52,10 +66,13 @@ def main(path=DEFAULT_PATH):
                 # Work on a copy: a failed save must not change the active stock.
                 updated = products.copy()
                 operations[option](updated, name, quantity)
-                save_inventory(updated, path)
+                if path is None:
+                    save_inventory_sql(updated)
+                else:
+                    save_inventory(updated, path)
             except ValueError as error:
                 print(f"Invalid operation: {error}")
-            except OSError as error:
+            except (OSError, sqlite3.Error) as error:
                 print(f"Could not save inventory: {error}. Operation canceled.")
             else:
                 products = updated
